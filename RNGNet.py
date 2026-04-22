@@ -13,6 +13,15 @@ import torch.nn.functional as F
 from torchvision.transforms.functional import gaussian_blur
 from numba import njit
 
+
+def _maybe_njit(*args, **kwargs):
+    """Apply @njit only to plain Python functions; skip if already compiled by Cython."""
+    def decorator(func):
+        if type(func).__name__ == 'cython_function_or_method':
+            return func
+        return njit(*args, **kwargs)(func)
+    return decorator
+
 # =============================================================================
 # Camera Configuration
 # =============================================================================
@@ -932,7 +941,7 @@ def anchor_output_process(loc_map,
     return loc_map_gaussian, cls_mask, theta_offset, depth_offset, width_offset
 
 
-@njit(fastmath=True)
+@_maybe_njit(fastmath=True)
 def get_thetas_widths(theta_cls,
                       theta_offset,
                       width_reg,
@@ -961,7 +970,7 @@ def get_thetas_widths(theta_cls,
     return thetas, widths_6d
 
 
-@njit(fastmath=True)
+@_maybe_njit(fastmath=True)
 def faster_detect_2d(loc_map, local_max, anchor_clss, grid_points,
                      theta_offset, depth_offset, width_offset, rotation_num,
                      anchor_k, anchor_w, anchor_z, grasp_nms, center_num):
@@ -1005,7 +1014,7 @@ def faster_detect_2d(loc_map, local_max, anchor_clss, grid_points,
     return centers, widths, depths, scores, thetas
 
 
-@njit(fastmath=True)
+@_maybe_njit(fastmath=True)
 def center_nms(local_max, grasp_nms, center_num):
     """Non-maximum suppression for centers."""
     centers = np.zeros((0, 2))
@@ -1147,7 +1156,7 @@ def detect_2d_grasp(loc_map,
                           thetas=np.array(thetas))
 
 
-@njit(fastmath=True)
+@_maybe_njit(fastmath=True)
 def faster_detect_6d(pred_gammas, pred_betas, offset, scores, local_centers,
                      anchor_idxs, thetas, widths, k, intrinsics):
     """Fast 6D grasp detection using numba."""

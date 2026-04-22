@@ -52,6 +52,30 @@ pip install torch==1.11.0 torchvision --index-url https://download.pytorch.org/w
 pip install open3d opencv-python pillow numpy scipy matplotlib
 ```
 
+### 3. Cython Compilation (Optional)
+
+For faster inference, compile `RNGNet.py` into a C extension:
+
+```bash
+pip install cython
+python setup.py build_ext --inplace
+```
+
+This produces `RNGNet.cpython-*.so` in the current directory. Python will automatically prefer the `.so` over the `.py` file on import. To verify which module is loaded:
+
+```bash
+python -c "import RNGNet; print(RNGNet.__file__)"
+# → .../RNGNet.cpython-38-x86_64-linux-gnu.so  (compiled)
+# → .../RNGNet.py                              (source)
+```
+
+**Note**: After editing `RNGNet.py`, remove the old `.so` and recompile for changes to take effect:
+
+```bash
+rm RNGNet*.so
+python setup.py build_ext --inplace
+```
+
 ## Quick Start
 
 ### Basic Usage - Random Centers

@@ -387,6 +387,10 @@ def main():
         args.rgb, args.depth, args.num_centers)
     print(f'  Image: {depth.shape}, Centers: {len(centers)}')
 
+    # Show which module file is being used (py or compiled .so)
+    import RNGNet as _rngnet_module
+    print(f'  Module: {_rngnet_module.__file__}')
+
     # Initialize detector
     print('\nInitializing RNGNet...')
     detector = RngNet(checkpoint_path=args.checkpoint,
